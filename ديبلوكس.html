@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ديبلوكس - حي السلام</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0d12; --surface: #111620; --surface2: #192030;
+  --border: #1e2d45; --accent: #c8961e; --accent2: #4a8fd4;
+  --accent3: #3db89a; --text: #dde3ef; --text2: #6a82a8;
+  --danger: #d95555; --success: #3db89a; --warn: #c8961e;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Tajawal', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; direction: rtl; }
+
+/* HEADER */
+.header {
+  background: linear-gradient(135deg, #0d1520 0%, #111e30 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px; display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.5);
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo { width: 38px; height: 38px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; color: #000; }
+.brand-text h1 { font-size: 17px; font-weight: 900; color: var(--accent); letter-spacing: -0.3px; }
+.brand-text p { font-size: 10px; color: var(--text2); margin-top: 1px; }
+.header-right { display: flex; align-items: center; gap: 8px; }
+.sync-status { font-size: 11px; color: var(--text2); padding: 4px 10px; background: rgba(255,255,255,0.04); border-radius: 6px; border: 1px solid var(--border); }
+.sync-status.syncing { color: var(--warn); }
+.sync-status.synced { color: var(--success); }
+.sync-status.error { color: var(--danger); }
+
+/* NAV */
+.nav { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 16px; display: flex; gap: 0; overflow-x: auto; }
+.nav::-webkit-scrollbar { height: 3px; }
+.nav::-webkit-scrollbar-thumb { background: var(--border); }
+.nav-btn { padding: 12px 16px; font-size: 12px; font-weight: 700; color: var(--text2); cursor: pointer; border: none; background: none; border-bottom: 2px solid transparent; white-space: nowrap; font-family: 'Tajawal', sans-serif; transition: all 0.2s; }
+.nav-btn:hover { color: var(--text); }
+.nav-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* MAIN */
+.main { padding: 20px; max-width: 1300px; margin: 0 auto; }
+.section { display: none; }
+.section.active { display: block; }
+
+/* CARDS */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.card-title { font-size: 13px; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 6px; }
+.card-title::before { content: ''; width: 3px; height: 14px; background: var(--accent); border-radius: 2px; display: block; }
+
+/* STATS */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap: 10px; margin-bottom: 16px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; border-right: 3px solid var(--accent); }
+.stat.blue { border-right-color: var(--accent2); }
+.stat.green { border-right-color: var(--accent3); }
+.stat.red { border-right-color: var(--danger); }
+.stat-label { font-size: 10px; font-weight: 600; color: var(--text2); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
+.stat-val { font-family: 'IBM Plex Mono', monospace; font-size: 18px; font-weight: 600; color: var(--accent); }
+.stat.blue .stat-val { color: var(--accent2); }
+.stat.green .stat-val { color: var(--accent3); }
+
+/* GRID */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.g4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px; }
+@media(max-width:768px) { .g2,.g3,.g4 { grid-template-columns: 1fr; } }
+
+/* FIELDS */
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: 10px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: 0.4px; }
+.field input, .field select {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 7px;
+  padding: 8px 11px; color: var(--text); font-family: 'Tajawal', sans-serif;
+  font-size: 13px; outline: none; width: 100%; direction: rtl; transition: border 0.2s;
+}
+.field input:focus, .field select:focus { border-color: var(--accent); }
+.field input[type=number] { font-family: 'IBM Plex Mono', monospace; direction: ltr; text-align: left; }
+.field input[type=date] { color-scheme: dark; direction: ltr; }
+
+/* TABLE */
+.tbl-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th { background: var(--surface2); padding: 9px 12px; text-align: right; font-weight: 700; color: var(--text2); font-size: 10px; text-transform: uppercase; letter-spacing: 0.4px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { padding: 8px 12px; border-bottom: 1px solid rgba(30,45,69,0.4); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.01); }
+td input { background: transparent; border: none; color: var(--text); font-family: 'Tajawal', sans-serif; font-size: 12px; width: 100%; outline: none; padding: 2px 4px; border-radius: 4px; direction: rtl; min-width: 80px; }
+td input:focus { background: var(--surface2); box-shadow: 0 0 0 1.5px var(--accent); }
+td input[type=number] { font-family: 'IBM Plex Mono', monospace; direction: ltr; text-align: left; }
+td input[type=date] { color-scheme: dark; direction: ltr; }
+td select { background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 3px 7px; border-radius: 5px; font-family: 'Tajawal', sans-serif; font-size: 11px; }
+.seq { color: var(--text2); font-size: 10px; font-family: 'IBM Plex Mono', monospace; }
+.num { font-family: 'IBM Plex Mono', monospace; color: var(--accent3); }
+
+.add-btn { width: 100%; padding: 8px; background: rgba(200,150,30,0.03); border: 1px dashed rgba(200,150,30,0.2); border-top: none; border-radius: 0 0 8px 8px; color: var(--accent); font-family: 'Tajawal', sans-serif; font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+.add-btn:hover { background: rgba(200,150,30,0.08); }
+
+/* BUTTONS */
+.btn { display: inline-flex; align-items: center; gap: 5px; padding: 8px 16px; border-radius: 7px; font-family: 'Tajawal', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; border: none; transition: all 0.2s; white-space: nowrap; }
+.btn-gold { background: var(--accent); color: #000; }
+.btn-gold:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.btn-blue { background: var(--accent2); color: #fff; }
+.btn-blue:hover { filter: brightness(1.1); }
+.btn-sm { padding: 5px 10px; font-size: 11px; }
+.btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+.btn-del { background: none; color: var(--danger); border: 1px solid rgba(217,85,85,0.15); padding: 4px 7px; border-radius: 5px; font-size: 11px; cursor: pointer; transition: all 0.2s; font-family: 'Tajawal', sans-serif; }
+.btn-del:hover { background: rgba(217,85,85,0.1); }
+
+.divider { height: 1px; background: var(--border); margin: 14px 0; }
+.sub-title { font-size: 11px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 16px; left: 16px; padding: 10px 18px; border-radius: 8px; font-family: 'Tajawal', sans-serif; font-weight: 700; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); transform: translateY(60px); opacity: 0; transition: all 0.3s; z-index: 999; }
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.ok { background: var(--success); color: #000; }
+.toast.err { background: var(--danger); color: #fff; }
+.toast.info { background: var(--accent2); color: #fff; }
+
+/* UNITS TABLE */
+#unitsTbl input { background: var(--surface2); border: 1px solid var(--border); border-radius: 5px; padding: 4px 8px; color: var(--text); font-family: 'IBM Plex Mono', monospace; font-size: 11px; width: 110px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="brand">
+    <div class="logo">ب</div>
+    <div class="brand-text">
+      <h1>ديبلوكس - حي السلام</h1>
+      <p>نظام تتبع مصاريف البناء</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="sync-status" id="syncStatus">● جاهز</span>
+    <button class="btn btn-gold" onclick="syncAll()">☁ حفظ في Google Sheets</button>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="show('dash',this)">📊 الملخص</button>
+  <button class="nav-btn" onclick="show('idaria',this)">📋 إدارية</button>
+  <button class="nav-btn" onclick="show('atham',this)">🏗 العظم</button>
+  <button class="nav-btn" onclick="show('tash',this)">🏠 التشطيبات</button>
+  <button class="nav-btn" onclick="show('mak',this)">👷 المقاول</button>
+  <button class="nav-btn" onclick="show('kah',this)">⚡ الكهربائي</button>
+  <button class="nav-btn" onclick="show('sab',this)">🔧 السباك</button>
+  <button class="nav-btn" onclick="show('mal',this)">📞 معلومات</button>
+</div>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div class="section active" id="dash">
+  <div class="stats">
+    <div class="stat"><div class="stat-label">إجمالي الإدارية</div><div class="stat-val" id="s-idaria">0.00</div></div>
+    <div class="stat blue"><div class="stat-label">إجمالي العظم</div><div class="stat-val" id="s-atham">0.00</div></div>
+    <div class="stat green"><div class="stat-label">إجمالي التشطيبات</div><div class="stat-val" id="s-tash">0.00</div></div>
+    <div class="stat red"><div class="stat-label">الإجمالي الكلي</div><div class="stat-val" id="s-total" style="color:var(--accent)">0.00</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">ملخص الوحدات</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>م</th><th>الوصف</th><th>المساحة م²</th><th>تكلفة شراء الأرض</th><th>الإدارية</th><th>العظم</th><th>التشطيب</th><th>الإجمالي</th></tr></thead>
+        <tbody id="unitsTbl"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">الاسترجاع الضريبي</div>
+    <div class="g4" style="margin-top:4px">
+      <div class="field"><label>الربع الأول</label><input type="number" id="tax-q1" step="0.01" placeholder="0.00" oninput="autoSave()"></div>
+      <div class="field"><label>الربع الثاني</label><input type="number" id="tax-q2" step="0.01" placeholder="0.00" oninput="autoSave()"></div>
+      <div class="field"><label>الربع الثالث</label><input type="number" id="tax-q3" step="0.01" placeholder="0.00" oninput="autoSave()"></div>
+      <div class="field"><label>الربع الرابع</label><input type="number" id="tax-q4" step="0.01" placeholder="0.00" oninput="autoSave()"></div>
+    </div>
+  </div>
+</div>
+
+<!-- IDARIA -->
+<div class="section" id="idaria">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">المصاريف الإدارية</div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--accent)">المجموع: <span id="idaria-tot">0.00</span></span>
+        <button class="btn btn-gold btn-sm" onclick="addIdaria()">+ إضافة</button>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table><thead><tr><th>#</th><th>بيان المصروف</th><th>القيمة</th><th>🗑</th></tr></thead>
+      <tbody id="idariaRows"></tbody></table>
+      <button class="add-btn" onclick="addIdaria()">+ إضافة صف</button>
+    </div>
+  </div>
+</div>
+
+<!-- ATHAM -->
+<div class="section" id="atham">
+  <div class="g2">
+    <div class="card">
+      <div class="card-header"><div class="card-title">متفرقات عظم</div><button class="btn btn-gold btn-sm" onclick="addExp('mutRow')">+</button></div>
+      <div class="tbl-wrap"><table><thead><tr><th>#</th><th>التاريخ</th><th>الوصف</th><th>المبلغ</th><th>🗑</th></tr></thead><tbody id="mutRow"></tbody></table><button class="add-btn" onclick="addExp('mutRow')">+ إضافة</button></div>
+      <div class="divider"></div><div class="sub-title">دفعات المقاول</div>
+      <div class="tbl-wrap"><table><thead><tr><th>#</th><th>التاريخ</th><th>المبلغ</th><th>ملاحظات</th><th>🗑</th></tr></thead><tbody id="mutPay"></tbody></table><button class="add-btn" onclick="addPay('mutPay')">+ إضافة دفعة</button></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">حديد</div><button class="btn btn-gold btn-sm" onclick="addExp('hadidRow')">+</button></div>
+      <div class="tbl-wrap"><table><thead><tr><th>#</th><th>التاريخ</th><th>الوصف</th><th>المبلغ</th><th>🗑</th></tr></thead><tbody id="hadidRow"></tbody></table><button class="add-btn" onclick="addExp('hadidRow')">+ إضافة</button></div>
+      <div class="divider"></div><div class="sub-title">دفعات المقاول</div>
+      <div class="tbl-wrap"><table><thead><tr><th>#</th><th>التاريخ</th><th>المبلغ</th><th>ملاحظات</th><th>🗑</th></tr></thead><tbody id="hadidPay"></tbody></table><button class="add-btn" onclick="addPay('hadidPay')">+ إضافة دفعة</button></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-header"><div class="card-title">خرسانة</div><button class="btn btn-gold btn-sm" onclick="addExp('kharsanaRow')">+</button></div>
+      <div class="tbl-wrap"><table><thead><tr><th>#</th><th>التاريخ</th><th>الوصف</th><th>المبلغ</th><th>🗑</th></tr></thead><tbody id="kharsanaRow"></tbody></table><button class="add-btn" onclick="addExp('kharsanaRow')">+ إضافة</button></div>
+      <div class="divider"></div><div class="sub-title">دفعات المقاول</div>
+      <div class="tbl-wrap"><table><thead><tr><th>#</th><th>التاريخ</th><th>المبلغ</th><th>ملاحظات</th><th>🗑</th></tr></thead><tbody id="kharsanaPay"></tbody></table><button class="add-btn" onclick="addPay('kharsanaPay')">+ إضافة دفعة</button></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">كهرباء وسباكة</div><button class="btn btn-gold btn-sm" onclick="addExp('kahSabRow')">+</button></div>
+      <div class="tbl-wrap"><table><thead><tr><th>#</th><th>التاريخ</th><th>الوصف</th><th>المبلغ</th><th>🗑</th></tr></thead><tbody id="kahSabRow"></tbody></table><button class="add-btn" onclick="addExp('kahSabRow')">+ إضافة</button></div>
+      <div class="divider"></div><div class="sub-title">دفعات المقاول</div>
+      <div class="tbl-wrap"><table><thead><tr><th>#</th><th>التاريخ</th><th>المبلغ</th><th>ملاحظات</th><th>🗑</th></tr></thead><tbody id="kahSabPay"></tbody></table><button class="add-btn" onclick="addPay('kahSabPay')">+ إضافة دفعة</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="g2">
+      <div>
+        <div class="card-header"><div class="card-title">دفاع مدني</div><button class="btn btn-gold btn-sm" onclick="addExp('difaRow')">+</button></div>
+        <div class="tbl-wrap"><table><thead><tr><th>#</th><th>التاريخ</th><th>الوصف</th><th>المبلغ</th><th>🗑</th></tr></thead><tbody id="difaRow"></tbody></table><button class="add-btn" onclick="addExp('difaRow')">+ إضافة</button></div>
+      </div>
+      <div>
+        <div class="sub-title" style="margin-bottom:8px">دفعات المقاول</div>
+        <div class="tbl-wrap"><table><thead><tr><th>#</th><th>التاريخ</th><th>المبلغ</th><th>ملاحظات</th><th>🗑</th></tr></thead><tbody id="difaPay"></tbody></table><button class="add-btn" onclick="addPay('difaPay')">+ إضافة دفعة</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">مرتجعات العظم</div><button class="btn btn-gold btn-sm" onclick="addReturn('athamReturn')">+</button></div>
+    <div class="tbl-wrap"><table><thead><tr><th>#</th><th>التاريخ</th><th>نوع المرتجع</th><th>القيمة</th><th>🗑</th></tr></thead><tbody id="athamReturn"></tbody></table><button class="add-btn" onclick="addReturn('athamReturn')">+ إضافة مرتجع</button></div>
+  </div>
+</div>
+
+<!-- TASH -->
+<div class="section" id="tash">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">دفعات مقاولي التشطيبات</div>
+      <button class="btn btn-gold btn-sm" onclick="addTashPay()">+ دفعة</button>
+    </div>
+    <div class="tbl-wrap">
+      <table><thead><tr><th>الدفعة</th><th>لياسة</th><th>بلاط</th><th>جبس</th><th>جبس2</th><th>أبواب حديد</th><th>أبواب خشب</th><th>ألمونيوم</th><th>دهانات</th><th>🗑</th></tr></thead>
+      <tbody id="tashPayRows"></tbody></table>
+      <button class="add-btn" onclick="addTashPay()">+ إضافة دفعة</button>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-header"><div class="card-title">مشتريات اللياسة</div><button class="btn btn-gold btn-sm" onclick="addMat('liasaRows')">+</button></div>
+      <div class="tbl-wrap"><table><thead><tr><th>#</th><th>الوصف</th><th>المبلغ</th><th>🗑</th></tr></thead><tbody id="liasaRows"></tbody></table><button class="add-btn" onclick="addMat('liasaRows')">+ إضافة</button></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">مشتريات البلاط</div><button class="btn btn-gold btn-sm" onclick="addMat('balatRows')">+</button></div>
+      <div class="tbl-wrap"><table><thead><tr><th>#</th><th>الوصف</th><th>المبلغ</th><th>🗑</th></tr></thead><tbody id="balatRows"></tbody></table><button class="add-btn" onclick="addMat('balatRows')">+ إضافة</button></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">مشتريات الجبس</div><button class="btn btn-gold btn-sm" onclick="addMat('jubsRows')">+</button></div>
+      <div class="tbl-wrap"><table><thead><tr><th>#</th><th>الوصف</th><th>المبلغ</th><th>🗑</th></tr></thead><tbody id="jubsRows"></tbody></table><button class="add-btn" onclick="addMat('jubsRows')">+ إضافة</button></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">مشتريات الدهانات</div><button class="btn btn-gold btn-sm" onclick="addMat('dahanaRows')">+</button></div>
+      <div class="tbl-wrap"><table><thead><tr><th>#</th><th>الوصف</th><th>المبلغ</th><th>🗑</th></tr></thead><tbody id="dahanaRows"></tbody></table><button class="add-btn" onclick="addMat('dahanaRows')">+ إضافة</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">مرتجعات التشطيبات</div><button class="btn btn-gold btn-sm" onclick="addReturn('tashReturn')">+</button></div>
+    <div class="tbl-wrap"><table><thead><tr><th>#</th><th>التاريخ</th><th>نوع المرتجع</th><th>القيمة</th><th>🗑</th></tr></thead><tbody id="tashReturn"></tbody></table><button class="add-btn" onclick="addReturn('tashReturn')">+ إضافة مرتجع</button></div>
+  </div>
+</div>
+
+<!-- MAKAWEL -->
+<div class="section" id="mak">
+  <div class="card">
+    <div class="card-title">اتفاقية المقاول</div>
+    <div class="g3" style="margin-top:12px">
+      <div class="field"><label>قيمة الاتفاقية / فلة</label><input type="number" id="mak-contract" step="0.01" oninput="autoSave()"></div>
+      <div class="field"><label>إجمالي دفعات 415</label><input type="number" id="mak-t415" readonly style="opacity:0.5"></div>
+      <div class="field"><label>إجمالي دفعات 387</label><input type="number" id="mak-t387" readonly style="opacity:0.5"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">الدفعات</div><button class="btn btn-gold btn-sm" onclick="addMakPay()">+</button></div>
+    <div class="tbl-wrap"><table><thead><tr><th>الدفعة</th><th>فلة 415</th><th>فلة 387</th><th>🗑</th></tr></thead><tbody id="makPayRows"></tbody></table><button class="add-btn" onclick="addMakPay()">+ دفعة</button></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">مشتريات العظم</div><button class="btn btn-gold btn-sm" onclick="addBuy('makBuy')">+</button></div>
+    <div class="tbl-wrap"><table><thead><tr><th>#</th><th>الوصف</th><th>المبلغ</th><th>الضريبة</th><th>المجموع</th><th>🗑</th></tr></thead><tbody id="makBuy"></tbody></table><button class="add-btn" onclick="addBuy('makBuy')">+ إضافة</button></div>
+  </div>
+</div>
+
+<!-- KAHRABAI -->
+<div class="section" id="kah">
+  <div class="card">
+    <div class="card-title">اتفاقية الكهربائي</div>
+    <div class="g2" style="margin-top:12px">
+      <div class="field"><label>قيمة الاتفاقية / فلة</label><input type="number" id="kah-contract" step="0.01" oninput="autoSave()"></div>
+      <div class="field"><label>إجمالي الدفعات</label><input type="number" id="kah-total" readonly style="opacity:0.5"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">الدفعات</div><button class="btn btn-gold btn-sm" onclick="addKahPay()">+</button></div>
+    <div class="tbl-wrap"><table><thead><tr><th>الدفعة</th><th>فلة 415</th><th>فلة 387</th><th>🗑</th></tr></thead><tbody id="kahPayRows"></tbody></table><button class="add-btn" onclick="addKahPay()">+ دفعة</button></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">مشتريات الكهرباء</div><button class="btn btn-gold btn-sm" onclick="addBuy('kahBuy')">+</button></div>
+    <div class="tbl-wrap"><table><thead><tr><th>#</th><th>الوصف</th><th>المبلغ</th><th>الضريبة</th><th>المجموع</th><th>🗑</th></tr></thead><tbody id="kahBuy"></tbody></table><button class="add-btn" onclick="addBuy('kahBuy')">+ إضافة</button></div>
+  </div>
+</div>
+
+<!-- SABAK -->
+<div class="section" id="sab">
+  <div class="card">
+    <div class="card-title">اتفاقية السباك</div>
+    <div class="g2" style="margin-top:12px">
+      <div class="field"><label>قيمة الاتفاقية / فلة</label><input type="number" id="sab-contract" step="0.01" oninput="autoSave()"></div>
+      <div class="field"><label>إجمالي الدفعات</label><input type="number" id="sab-total" readonly style="opacity:0.5"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">الدفعات</div><button class="btn btn-gold btn-sm" onclick="addSabPay()">+</button></div>
+    <div class="tbl-wrap"><table><thead><tr><th>الدفعة</th><th>فلة 415</th><th>فلة 387</th><th>🗑</th></tr></thead><tbody id="sabPayRows"></tbody></table><button class="add-btn" onclick="addSabPay()">+ دفعة</button></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">مشتريات السباكة</div><button class="btn btn-gold btn-sm" onclick="addBuy('sabBuy')">+</button></div>
+    <div class="tbl-wrap"><table><thead><tr><th>#</th><th>الوصف</th><th>المبلغ</th><th>الضريبة</th><th>المجموع</th><th>🗑</th></tr></thead><tbody id="sabBuy"></tbody></table><button class="add-btn" onclick="addBuy('sabBuy')">+ إضافة</button></div>
+  </div>
+</div>
+
+<!-- MALUMAT -->
+<div class="section" id="mal">
+  <div class="g2">
+    <div class="card">
+      <div class="card-header"><div class="card-title">بنك الموردين</div><button class="btn btn-gold btn-sm" onclick="addContact('supplierRows')">+</button></div>
+      <div class="tbl-wrap"><table><thead><tr><th>#</th><th>الإسم</th><th>الرقم</th><th>ملاحظات</th><th>🗑</th></tr></thead><tbody id="supplierRows"></tbody></table><button class="add-btn" onclick="addContact('supplierRows')">+ إضافة</button></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">بنك الفنيين</div><button class="btn btn-gold btn-sm" onclick="addContact('techRows')">+</button></div>
+      <div class="tbl-wrap"><table><thead><tr><th>#</th><th>الإسم</th><th>الرقم</th><th>ملاحظات</th><th>🗑</th></tr></thead><tbody id="techRows"></tbody></table><button class="add-btn" onclick="addContact('techRows')">+ إضافة</button></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end main -->
+<div class="toast" id="toast"></div>
+
+<script>
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbwqA4RSSr3mvFccpm2YTphtzJwZz3jW1sBoj7fqbjdpFtztxij29bh8Tvfu3ElgIuNj/exec';
+const UNITS = [
+  {m:1,desc:'أرضي يمين',area:213.91},{m:2,desc:'أول يمين',area:195.62},{m:3,desc:'شقه يمين',area:150.43},
+  {m:4,desc:'أرضي يسار',area:213.91},{m:5,desc:'أول يسار',area:195.62},{m:6,desc:'شقه يسار',area:150.43}
+];
+const TOTAL_AREA = UNITS.reduce((s,u)=>s+u.area,0);
+const PAY_NAMES = ['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة','11','12','13','14','15','16','17','18','19','20'];
+
+let saveTimer = null;
+
+// ── NAV ───────────────────────────────────────────────────────────────────
+function show(id, btn) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────────────
+function fmt(n) { return (parseFloat(n)||0).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function getN(el) { return parseFloat(el?.value||0)||0; }
+function delRow(btn) { btn.closest('tr').remove(); reSeq(btn.closest('tbody').id); autoSave(); updateDash(); }
+function reSeq(id) {
+  const tb=document.getElementById(id); if(!tb) return;
+  tb.querySelectorAll('tr').forEach((tr,i)=>{ const c=tr.cells[0]; if(c?.classList.contains('seq')) c.textContent=i+1; });
+}
+
+// ── ROW BUILDERS ──────────────────────────────────────────────────────────
+function addIdaria() {
+  const tb=document.getElementById('idariaRows'); const i=tb.rows.length+1;
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td class="seq">${i}</td><td><input type="text" placeholder="بيان المصروف" oninput="autoSave();calcIdariaTotal()"></td><td><input type="number" step="0.01" placeholder="0" oninput="autoSave();calcIdariaTotal();updateDash()"></td><td><button class="btn-del" onclick="delRow(this);calcIdariaTotal()">🗑</button></td>`;
+  tb.appendChild(tr); reSeq('idariaRows');
+}
+function addExp(id) {
+  const tb=document.getElementById(id); const i=tb.rows.length+1;
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td class="seq">${i}</td><td><input type="date" oninput="autoSave()"></td><td><input type="text" placeholder="الوصف" oninput="autoSave()"></td><td><input type="number" step="0.01" oninput="autoSave();updateDash()"></td><td><button class="btn-del" onclick="delRow(this)">🗑</button></td>`;
+  tb.appendChild(tr); reSeq(id);
+}
+function addPay(id) {
+  const tb=document.getElementById(id); const i=tb.rows.length+1;
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td class="seq">${i}</td><td><input type="date" oninput="autoSave()"></td><td><input type="number" step="0.01" oninput="autoSave()"></td><td><input type="text" placeholder="ملاحظات" oninput="autoSave()"></td><td><button class="btn-del" onclick="delRow(this)">🗑</button></td>`;
+  tb.appendChild(tr); reSeq(id);
+}
+function addReturn(id) {
+  const tb=document.getElementById(id); const i=tb.rows.length+1;
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td class="seq">${i}</td><td><input type="date" oninput="autoSave()"></td><td><input type="text" placeholder="نوع المرتجع" oninput="autoSave()"></td><td><input type="number" step="0.01" oninput="autoSave()"></td><td><button class="btn-del" onclick="delRow(this)">🗑</button></td>`;
+  tb.appendChild(tr); reSeq(id);
+}
+function addTashPay() {
+  const tb=document.getElementById('tashPayRows'); const i=tb.rows.length;
+  const lbl=PAY_NAMES[i]||`${i+1}`;
+  const keys=['liasa','balat','jubs','jubs2','abwabHadid','abwabKhashab','almonium','dahana'];
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td style="color:var(--text2);font-weight:700;white-space:nowrap">الدفعة ${lbl}</td>`+
+    keys.map(k=>`<td><input type="number" step="0.01" placeholder="0" data-key="${k}" oninput="autoSave();updateDash()"></td>`).join('')+
+    `<td><button class="btn-del" onclick="delRow(this)">🗑</button></td>`;
+  tb.appendChild(tr);
+}
+function addMat(id) {
+  const tb=document.getElementById(id); const i=tb.rows.length+1;
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td class="seq">${i}</td><td><input type="text" placeholder="الوصف" oninput="autoSave()"></td><td><input type="number" step="0.01" oninput="autoSave()"></td><td><button class="btn-del" onclick="delRow(this)">🗑</button></td>`;
+  tb.appendChild(tr); reSeq(id);
+}
+function addMakPay() {
+  const tb=document.getElementById('makPayRows'); const i=tb.rows.length;
+  const lbl=PAY_NAMES[i]||`${i+1}`;
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td style="color:var(--text2);font-weight:700">الدفعة ${lbl}</td><td><input type="number" step="0.01" oninput="autoSave();calcMakTotals()"></td><td><input type="number" step="0.01" oninput="autoSave();calcMakTotals()"></td><td><button class="btn-del" onclick="delRow(this);calcMakTotals()">🗑</button></td>`;
+  tb.appendChild(tr);
+}
+function addKahPay() {
+  const tb=document.getElementById('kahPayRows'); const i=tb.rows.length;
+  const lbl=PAY_NAMES[i]||`${i+1}`;
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td style="color:var(--text2);font-weight:700">الدفعة ${lbl}</td><td><input type="number" step="0.01" oninput="autoSave();calcKahTotal()"></td><td><input type="number" step="0.01" oninput="autoSave();calcKahTotal()"></td><td><button class="btn-del" onclick="delRow(this);calcKahTotal()">🗑</button></td>`;
+  tb.appendChild(tr);
+}
+function addSabPay() {
+  const tb=document.getElementById('sabPayRows'); const i=tb.rows.length;
+  const lbl=PAY_NAMES[i]||`${i+1}`;
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td style="color:var(--text2);font-weight:700">الدفعة ${lbl}</td><td><input type="number" step="0.01" oninput="autoSave();calcSabTotal()"></td><td><input type="number" step="0.01" oninput="autoSave();calcSabTotal()"></td><td><button class="btn-del" onclick="delRow(this);calcSabTotal()">🗑</button></td>`;
+  tb.appendChild(tr);
+}
+function addBuy(id) {
+  const tb=document.getElementById(id); const i=tb.rows.length+1;
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td class="seq">${i}</td><td><input type="text" placeholder="الوصف" oninput="autoSave()"></td><td><input type="number" step="0.01" oninput="calcBuyTotal(this);autoSave()"></td><td><select onchange="calcBuyTotal(this.closest('tr').querySelector('input[type=number]'));autoSave()"><option value="0">بدون</option><option value="0.15">15%</option></select></td><td class="num">0.00</td><td><button class="btn-del" onclick="delRow(this)">🗑</button></td>`;
+  tb.appendChild(tr); reSeq(id);
+}
+function addContact(id) {
+  const tb=document.getElementById(id); const i=tb.rows.length+1;
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td class="seq">${i}</td><td><input type="text" placeholder="الإسم" oninput="autoSave()"></td><td><input type="text" placeholder="الرقم" oninput="autoSave()"></td><td><input type="text" placeholder="ملاحظات" oninput="autoSave()"></td><td><button class="btn-del" onclick="delRow(this)">🗑</button></td>`;
+  tb.appendChild(tr); reSeq(id);
+}
+function calcBuyTotal(inp) {
+  const tr=inp.closest('tr');
+  const amt=parseFloat(tr.querySelector('input[type=number]')?.value)||0;
+  const tax=parseFloat(tr.querySelector('select')?.value)||0;
+  tr.cells[4].textContent=fmt(amt*(1+tax));
+}
+
+// ── TOTALS ────────────────────────────────────────────────────────────────
+function calcIdariaTotal() {
+  let t=0; document.querySelectorAll('#idariaRows tr').forEach(tr=>{ t+=parseFloat(tr.cells[2]?.querySelector('input')?.value||0); });
+  document.getElementById('idaria-tot').textContent=fmt(t);
+}
+function calcMakTotals() {
+  let a=0,b=0;
+  document.querySelectorAll('#makPayRows tr').forEach(tr=>{ a+=parseFloat(tr.cells[1]?.querySelector('input')?.value||0); b+=parseFloat(tr.cells[2]?.querySelector('input')?.value||0); });
+  document.getElementById('mak-t415').value=a.toFixed(2);
+  document.getElementById('mak-t387').value=b.toFixed(2);
+}
+function calcKahTotal() {
+  let t=0; document.querySelectorAll('#kahPayRows tr').forEach(tr=>{ t+=parseFloat(tr.cells[1]?.querySelector('input')?.value||0)+parseFloat(tr.cells[2]?.querySelector('input')?.value||0); });
+  document.getElementById('kah-total').value=t.toFixed(2);
+}
+function calcSabTotal() {
+  let t=0; document.querySelectorAll('#sabPayRows tr').forEach(tr=>{ t+=parseFloat(tr.cells[1]?.querySelector('input')?.value||0)+parseFloat(tr.cells[2]?.querySelector('input')?.value||0); });
+  document.getElementById('sab-total').value=t.toFixed(2);
+}
+function updateDash() {
+  let idaria=0; document.querySelectorAll('#idariaRows tr').forEach(tr=>{ idaria+=parseFloat(tr.cells[2]?.querySelector('input')?.value||0); });
+  let atham=0;
+  ['mutRow','hadidRow','kharsanaRow','kahSabRow','difaRow'].forEach(id=>{ document.querySelectorAll('#'+id+' tr').forEach(tr=>{ atham+=parseFloat(tr.cells[3]?.querySelector('input')?.value||0); }); });
+  let tash=0;
+  document.querySelectorAll('#tashPayRows tr').forEach(tr=>{ for(let i=1;i<=8;i++) tash+=parseFloat(tr.cells[i]?.querySelector('input')?.value||0); });
+  const total=idaria+atham+tash;
+  document.getElementById('s-idaria').textContent=fmt(idaria);
+  document.getElementById('s-atham').textContent=fmt(atham);
+  document.getElementById('s-tash').textContent=fmt(tash);
+  document.getElementById('s-total').textContent=fmt(total);
+  renderUnits(idaria,atham,tash);
+}
+function renderUnits(idaria,atham,tash) {
+  const tb=document.getElementById('unitsTbl');
+  tb.innerHTML=UNITS.map((u,idx)=>{
+    const r=u.area/TOTAL_AREA;
+    return `<tr>
+      <td class="seq">${u.m}</td><td>${u.desc}</td><td class="num">${u.area}</td>
+      <td><input type="number" step="0.01" placeholder="0" id="ul-${idx}" oninput="autoSave()"></td>
+      <td class="num">${fmt(idaria*r)}</td><td class="num">${fmt(atham*r)}</td><td class="num">${fmt(tash*r)}</td>
+      <td class="num" style="color:var(--accent);font-weight:700">${fmt(idaria*r+atham*r+tash*r)}</td>
+    </tr>`;
+  }).join('');
+  // restore land values
+  const saved=JSON.parse(localStorage.getItem('diblox_v2')||'{}');
+  (saved.unitsLand||[]).forEach((v,i)=>{ const el=document.getElementById('ul-'+i); if(el&&v) el.value=v; });
+}
+
+// ── LOCAL STORAGE ─────────────────────────────────────────────────────────
+function collectData() {
+  const d={};
+  d.tax={q1:document.getElementById('tax-q1')?.value||'',q2:document.getElementById('tax-q2')?.value||'',q3:document.getElementById('tax-q3')?.value||'',q4:document.getElementById('tax-q4')?.value||''};
+  d.unitsLand=UNITS.map((_,i)=>document.getElementById('ul-'+i)?.value||'');
+  d.idaria=[]; document.querySelectorAll('#idariaRows tr').forEach(tr=>d.idaria.push({desc:tr.cells[1]?.querySelector('input')?.value||'',amount:tr.cells[2]?.querySelector('input')?.value||''}));
+  const EXP=['mutRow','hadidRow','kharsanaRow','kahSabRow','difaRow'];
+  const PAY=['mutPay','hadidPay','kharsanaPay','kahSabPay','difaPay'];
+  d.atham={};
+  EXP.forEach(id=>{ d.atham[id]=[]; document.querySelectorAll('#'+id+' tr').forEach(tr=>d.atham[id].push({date:tr.cells[1]?.querySelector('input')?.value||'',desc:tr.cells[2]?.querySelector('input')?.value||'',amount:tr.cells[3]?.querySelector('input')?.value||''})); });
+  PAY.forEach(id=>{ d.atham[id]=[]; document.querySelectorAll('#'+id+' tr').forEach(tr=>d.atham[id].push({date:tr.cells[1]?.querySelector('input')?.value||'',amount:tr.cells[2]?.querySelector('input')?.value||'',note:tr.cells[3]?.querySelector('input')?.value||''})); });
+  d.atham.athamReturn=[]; document.querySelectorAll('#athamReturn tr').forEach(tr=>d.atham.athamReturn.push({date:tr.cells[1]?.querySelector('input')?.value||'',type:tr.cells[2]?.querySelector('input')?.value||'',amount:tr.cells[3]?.querySelector('input')?.value||''}));
+  d.tash={payRows:[]}; document.querySelectorAll('#tashPayRows tr').forEach(tr=>{ const row={}; tr.querySelectorAll('input[data-key]').forEach(i=>row[i.dataset.key]=i.value||''); d.tash.payRows.push(row); });
+  ['liasaRows','balatRows','jubsRows','dahanaRows'].forEach(id=>{ d.tash[id]=[]; document.querySelectorAll('#'+id+' tr').forEach(tr=>d.tash[id].push({desc:tr.cells[1]?.querySelector('input')?.value||'',amount:tr.cells[2]?.querySelector('input')?.value||''})); });
+  d.tash.tashReturn=[]; document.querySelectorAll('#tashReturn tr').forEach(tr=>d.tash.tashReturn.push({date:tr.cells[1]?.querySelector('input')?.value||'',type:tr.cells[2]?.querySelector('input')?.value||'',amount:tr.cells[3]?.querySelector('input')?.value||''}));
+  d.makawel={contract:document.getElementById('mak-contract')?.value||'',payRows:[],buyRows:[]};
+  document.querySelectorAll('#makPayRows tr').forEach(tr=>d.makawel.payRows.push({a415:tr.cells[1]?.querySelector('input')?.value||'',a387:tr.cells[2]?.querySelector('input')?.value||''}));
+  document.querySelectorAll('#makBuy tr').forEach(tr=>d.makawel.buyRows.push({desc:tr.cells[1]?.querySelector('input')?.value||'',amount:tr.cells[2]?.querySelector('input')?.value||'',tax:tr.cells[3]?.querySelector('select')?.value||'0'}));
+  d.kahrabai={contract:document.getElementById('kah-contract')?.value||'',payRows:[],buyRows:[]};
+  document.querySelectorAll('#kahPayRows tr').forEach(tr=>d.kahrabai.payRows.push({a415:tr.cells[1]?.querySelector('input')?.value||'',a387:tr.cells[2]?.querySelector('input')?.value||''}));
+  document.querySelectorAll('#kahBuy tr').forEach(tr=>d.kahrabai.buyRows.push({desc:tr.cells[1]?.querySelector('input')?.value||'',amount:tr.cells[2]?.querySelector('input')?.value||'',tax:tr.cells[3]?.querySelector('select')?.value||'0'}));
+  d.sabak={contract:document.getElementById('sab-contract')?.value||'',payRows:[],buyRows:[]};
+  document.querySelectorAll('#sabPayRows tr').forEach(tr=>d.sabak.payRows.push({a415:tr.cells[1]?.querySelector('input')?.value||'',a387:tr.cells[2]?.querySelector('input')?.value||''}));
+  document.querySelectorAll('#sabBuy tr').forEach(tr=>d.sabak.buyRows.push({desc:tr.cells[1]?.querySelector('input')?.value||'',amount:tr.cells[2]?.querySelector('input')?.value||'',tax:tr.cells[3]?.querySelector('select')?.value||'0'}));
+  d.malumat={supplierRows:[],techRows:[]};
+  document.querySelectorAll('#supplierRows tr').forEach(tr=>d.malumat.supplierRows.push({name:tr.cells[1]?.querySelector('input')?.value||'',phone:tr.cells[2]?.querySelector('input')?.value||'',note:tr.cells[3]?.querySelector('input')?.value||''}));
+  document.querySelectorAll('#techRows tr').forEach(tr=>d.malumat.techRows.push({name:tr.cells[1]?.querySelector('input')?.value||'',phone:tr.cells[2]?.querySelector('input')?.value||'',note:tr.cells[3]?.querySelector('input')?.value||''}));
+  return d;
+}
+
+function autoSave() {
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{ localStorage.setItem('diblox_v2',JSON.stringify(collectData())); setSyncStatus('saved'); },600);
+}
+
+// ── GOOGLE SHEETS SYNC ────────────────────────────────────────────────────
+function setSyncStatus(s) {
+  const el=document.getElementById('syncStatus');
+  if(s==='syncing'){ el.textContent='⏳ جاري الحفظ...'; el.className='sync-status syncing'; }
+  else if(s==='synced'){ el.textContent='✓ محفوظ في Sheets'; el.className='sync-status synced'; }
+  else if(s==='saved'){ el.textContent='● محفوظ محلياً'; el.className='sync-status'; }
+  else { el.textContent='⚠ خطأ في الحفظ'; el.className='sync-status error'; }
+}
+
+function gasPost(payload) {
+  return fetch(GAS_URL, {method:'POST', body:JSON.stringify(payload)}).then(r=>r.json());
+}
+
+async function syncAll() {
+  const d = collectData();
+  localStorage.setItem('diblox_v2', JSON.stringify(d));
+  setSyncStatus('syncing');
+
+  try {
+    // بناء كل الأوراق كـ 2D arrays وإرسالها دفعة واحدة
+    const sheets = buildSheets(d);
+    for (const [sheetName, rows] of Object.entries(sheets)) {
+      await gasPost({action:'writeSheet', sheet: sheetName, rows: rows});
+    }
+    setSyncStatus('synced');
+    toast('✅ تم الحفظ في Google Sheets!', 'ok');
+  } catch(e) {
+    setSyncStatus('error');
+    toast('❌ خطأ في الاتصال بـ Google Sheets', 'err');
+  }
+}
+
+function buildSheets(d) {
+  const sheets = {};
+
+  // إدارية
+  const idariaRows = [['تسلسل','بيان المصروف','قيمة المصروف']];
+  (d.idaria||[]).forEach((r,i)=>idariaRows.push([i+1, r.desc, parseFloat(r.amount)||0]));
+  sheets['إدارية'] = idariaRows;
+
+  // أوراق العظم
+  const athamMap = {
+    'متفرقات عظم': ['mutRow','mutPay'],
+    'حديد': ['hadidRow','hadidPay'],
+    'خرسانة': ['kharsanaRow','kharsanaPay'],
+    'كهرباء وسباكة': ['kahSabRow','kahSabPay'],
+    'دفاع مدني': ['difaRow','difaPay'],
+  };
+  for (const [sheet,[expKey,payKey]] of Object.entries(athamMap)) {
+    const rows = [['تسلسل','تاريخ المصروف','وصف الصنف','المبلغ','','تسلسل','تاريخ الدفعة','مبلغ الدفعة','ملاحظات']];
+    const exp = (d.atham?.[expKey]||[]);
+    const pay = (d.atham?.[payKey]||[]);
+    const len = Math.max(exp.length, pay.length);
+    for(let i=0;i<len;i++) {
+      rows.push([
+        exp[i]?i+1:'', exp[i]?.date||'', exp[i]?.desc||'', exp[i]?.amount?parseFloat(exp[i].amount):'' , '',
+        pay[i]?i+1:'', pay[i]?.date||'', pay[i]?.amount?parseFloat(pay[i].amount):'', pay[i]?.note||''
+      ]);
+    }
+    sheets[sheet] = rows;
+  }
+
+  // مرتجعات العظم
+  const athamRetRows = [['تاريخ','نوع المرتجع','القيمة']];
+  (d.atham?.athamReturn||[]).forEach(r=>athamRetRows.push([r.date||'',r.type||'',parseFloat(r.amount)||0]));
+  sheets['مرتجعات العظم'] = athamRetRows;
+
+  // تشطيبات - دفعات
+  const tashRows = [['الدفعة','لياسة','بلاط','جبس','جبس2','أبواب حديد','أبواب خشب','ألمونيوم','دهانات']];
+  (d.tash?.payRows||[]).forEach((r,i)=>tashRows.push([PAY_NAMES[i]||`${i+1}`,
+    parseFloat(r.liasa)||0, parseFloat(r.balat)||0, parseFloat(r.jubs)||0, parseFloat(r.jubs2)||0,
+    parseFloat(r.abwabHadid)||0, parseFloat(r.abwabKhashab)||0, parseFloat(r.almonium)||0, parseFloat(r.dahana)||0
+  ]));
+  sheets['التشطيبات - دفعات'] = tashRows;
+
+  // مشتريات التشطيبات
+  const matMap = {
+    'مشتريات لياسة':'liasaRows','مشتريات بلاط':'balatRows',
+    'مشتريات جبس':'jubsRows','مشتريات دهانات':'dahanaRows'
+  };
+  for (const [sheet,key] of Object.entries(matMap)) {
+    const rows=[['#','الوصف','المبلغ']];
+    (d.tash?.[key]||[]).forEach((r,i)=>rows.push([i+1,r.desc||'',parseFloat(r.amount)||0]));
+    sheets[sheet]=rows;
+  }
+
+  // المقاول
+  const makRows=[['الدفعة','فلة 415','فلة 387']];
+  (d.makawel?.payRows||[]).forEach((r,i)=>makRows.push([PAY_NAMES[i]||`${i+1}`,parseFloat(r.a415)||0,parseFloat(r.a387)||0]));
+  sheets['المقاول - دفعات']=makRows;
+  const makBuyRows=[['#','الوصف','المبلغ','الضريبة','المجموع مع ضريبة']];
+  (d.makawel?.buyRows||[]).forEach((r,i)=>{ const a=parseFloat(r.amount)||0,t=parseFloat(r.tax)||0; makBuyRows.push([i+1,r.desc||'',a,t,a*(1+t)]); });
+  sheets['المقاول - مشتريات']=makBuyRows;
+
+  // الكهربائي
+  const kahRows=[['الدفعة','فلة 415','فلة 387']];
+  (d.kahrabai?.payRows||[]).forEach((r,i)=>kahRows.push([PAY_NAMES[i]||`${i+1}`,parseFloat(r.a415)||0,parseFloat(r.a387)||0]));
+  sheets['الكهربائي - دفعات']=kahRows;
+  const kahBuyRows=[['#','الوصف','المبلغ','الضريبة','المجموع مع ضريبة']];
+  (d.kahrabai?.buyRows||[]).forEach((r,i)=>{ const a=parseFloat(r.amount)||0,t=parseFloat(r.tax)||0; kahBuyRows.push([i+1,r.desc||'',a,t,a*(1+t)]); });
+  sheets['الكهربائي - مشتريات']=kahBuyRows;
+
+  // السباك
+  const sabRows=[['الدفعة','فلة 415','فلة 387']];
+  (d.sabak?.payRows||[]).forEach((r,i)=>sabRows.push([PAY_NAMES[i]||`${i+1}`,parseFloat(r.a415)||0,parseFloat(r.a387)||0]));
+  sheets['السباك - دفعات']=sabRows;
+  const sabBuyRows=[['#','الوصف','المبلغ','الضريبة','المجموع مع ضريبة']];
+  (d.sabak?.buyRows||[]).forEach((r,i)=>{ const a=parseFloat(r.amount)||0,t=parseFloat(r.tax)||0; sabBuyRows.push([i+1,r.desc||'',a,t,a*(1+t)]); });
+  sheets['السباك - مشتريات']=sabBuyRows;
+
+  // معلومات
+  const supRows=[['#','الإسم','الرقم','ملاحظات']];
+  (d.malumat?.supplierRows||[]).forEach((r,i)=>supRows.push([i+1,r.name||'',r.phone||'',r.note||'']));
+  sheets['الموردين']=supRows;
+  const techRows2=[['#','الإسم','الرقم','ملاحظات']];
+  (d.malumat?.techRows||[]).forEach((r,i)=>techRows2.push([i+1,r.name||'',r.phone||'',r.note||'']));
+  sheets['الفنيين']=techRows2;
+
+  // ملخص
+  const sumRows=[['م','الوصف','المساحة','تكلفة الأرض']];
+  UNITS.forEach((u,i)=>sumRows.push([u.m,u.desc,u.area,parseFloat(d.unitsLand?.[i])||0]));
+  sumRows.push([]);
+  sumRows.push(['الاسترجاع الضريبي','الربع الأول','الربع الثاني','الربع الثالث','الربع الرابع']);
+  sumRows.push(['',parseFloat(d.tax?.q1)||0,parseFloat(d.tax?.q2)||0,parseFloat(d.tax?.q3)||0,parseFloat(d.tax?.q4)||0]);
+  sheets['ملخص']=sumRows;
+
+  return sheets;
+}
+
+// ── LOAD SAVED ────────────────────────────────────────────────────────────
+function loadSaved() {
+  const raw = localStorage.getItem('diblox_v2');
+  if(!raw) return;
+  const d = JSON.parse(raw);
+  if(d.tax){ ['q1','q2','q3','q4'].forEach(k=>{ const el=document.getElementById('tax-'+k); if(el&&d.tax[k]) el.value=d.tax[k]; }); }
+  (d.idaria||[]).forEach(r=>{ addIdaria(); const tr=document.querySelector('#idariaRows tr:last-child'); tr.cells[1].querySelector('input').value=r.desc||''; tr.cells[2].querySelector('input').value=r.amount||''; });
+  const EXP=['mutRow','hadidRow','kharsanaRow','kahSabRow','difaRow'];
+  const PAY2=['mutPay','hadidPay','kharsanaPay','kahSabPay','difaPay'];
+  if(d.atham){
+    EXP.forEach(id=>{ (d.atham[id]||[]).forEach(r=>{ addExp(id); const tr=document.querySelector('#'+id+' tr:last-child'); tr.cells[1].querySelector('input').value=r.date||''; tr.cells[2].querySelector('input').value=r.desc||''; tr.cells[3].querySelector('input').value=r.amount||''; }); });
+    PAY2.forEach(id=>{ (d.atham[id]||[]).forEach(r=>{ addPay(id); const tr=document.querySelector('#'+id+' tr:last-child'); tr.cells[1].querySelector('input').value=r.date||''; tr.cells[2].querySelector('input').value=r.amount||''; tr.cells[3].querySelector('input').value=r.note||''; }); });
+    (d.atham.athamReturn||[]).forEach(r=>{ addReturn('athamReturn'); const tr=document.querySelector('#athamReturn tr:last-child'); tr.cells[1].querySelector('input').value=r.date||''; tr.cells[2].querySelector('input').value=r.type||''; tr.cells[3].querySelector('input').value=r.amount||''; });
+  }
+  if(d.tash){
+    (d.tash.payRows||[]).forEach(r=>{ addTashPay(); const tr=document.querySelector('#tashPayRows tr:last-child'); tr.querySelectorAll('input[data-key]').forEach(i=>{ if(r[i.dataset.key]) i.value=r[i.dataset.key]; }); });
+    ['liasaRows','balatRows','jubsRows','dahanaRows'].forEach(id=>{ (d.tash[id]||[]).forEach(r=>{ addMat(id); const tr=document.querySelector('#'+id+' tr:last-child'); tr.cells[1].querySelector('input').value=r.desc||''; tr.cells[2].querySelector('input').value=r.amount||''; }); });
+    (d.tash.tashReturn||[]).forEach(r=>{ addReturn('tashReturn'); const tr=document.querySelector('#tashReturn tr:last-child'); tr.cells[1].querySelector('input').value=r.date||''; tr.cells[2].querySelector('input').value=r.type||''; tr.cells[3].querySelector('input').value=r.amount||''; });
+  }
+  if(d.makawel){
+    if(d.makawel.contract) document.getElementById('mak-contract').value=d.makawel.contract;
+    (d.makawel.payRows||[]).forEach(r=>{ addMakPay(); const tr=document.querySelector('#makPayRows tr:last-child'); tr.cells[1].querySelector('input').value=r.a415||''; tr.cells[2].querySelector('input').value=r.a387||''; });
+    (d.makawel.buyRows||[]).forEach(r=>{ addBuy('makBuy'); const tr=document.querySelector('#makBuy tr:last-child'); tr.cells[1].querySelector('input').value=r.desc||''; tr.cells[2].querySelector('input').value=r.amount||''; tr.cells[3].querySelector('select').value=r.tax||'0'; if(r.amount) calcBuyTotal(tr.cells[2].querySelector('input')); });
+  }
+  if(d.kahrabai){
+    if(d.kahrabai.contract) document.getElementById('kah-contract').value=d.kahrabai.contract;
+    (d.kahrabai.payRows||[]).forEach(r=>{ addKahPay(); const tr=document.querySelector('#kahPayRows tr:last-child'); tr.cells[1].querySelector('input').value=r.a415||''; tr.cells[2].querySelector('input').value=r.a387||''; });
+    (d.kahrabai.buyRows||[]).forEach(r=>{ addBuy('kahBuy'); const tr=document.querySelector('#kahBuy tr:last-child'); tr.cells[1].querySelector('input').value=r.desc||''; tr.cells[2].querySelector('input').value=r.amount||''; tr.cells[3].querySelector('select').value=r.tax||'0'; if(r.amount) calcBuyTotal(tr.cells[2].querySelector('input')); });
+  }
+  if(d.sabak){
+    if(d.sabak.contract) document.getElementById('sab-contract').value=d.sabak.contract;
+    (d.sabak.payRows||[]).forEach(r=>{ addSabPay(); const tr=document.querySelector('#sabPayRows tr:last-child'); tr.cells[1].querySelector('input').value=r.a415||''; tr.cells[2].querySelector('input').value=r.a387||''; });
+    (d.sabak.buyRows||[]).forEach(r=>{ addBuy('sabBuy'); const tr=document.querySelector('#sabBuy tr:last-child'); tr.cells[1].querySelector('input').value=r.desc||''; tr.cells[2].querySelector('input').value=r.amount||''; tr.cells[3].querySelector('select').value=r.tax||'0'; if(r.amount) calcBuyTotal(tr.cells[2].querySelector('input')); });
+  }
+  if(d.malumat){
+    (d.malumat.supplierRows||[]).forEach(r=>{ addContact('supplierRows'); const tr=document.querySelector('#supplierRows tr:last-child'); tr.cells[1].querySelector('input').value=r.name||''; tr.cells[2].querySelector('input').value=r.phone||''; tr.cells[3].querySelector('input').value=r.note||''; });
+    (d.malumat.techRows||[]).forEach(r=>{ addContact('techRows'); const tr=document.querySelector('#techRows tr:last-child'); tr.cells[1].querySelector('input').value=r.name||''; tr.cells[2].querySelector('input').value=r.phone||''; tr.cells[3].querySelector('input').value=r.note||''; });
+  }
+  calcIdariaTotal(); calcMakTotals(); calcKahTotal(); calcSabTotal(); updateDash();
+}
+
+function toast(msg, type='ok') {
+  const t=document.getElementById('toast'); t.textContent=msg; t.className=`toast ${type} show`;
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+loadSaved();
+updateDash();
+</script>
+</body>
+</html>
